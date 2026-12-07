@@ -8,7 +8,7 @@ def get(u, headers=None, timeout=25):
     return urllib.request.urlopen(urllib.request.Request(u, headers=headers or UA), timeout=timeout).read().decode("utf-8", "replace")
 
 # turismofvg.it dal 4/12/2026 va in timeout dai server GitHub -> ripieghi tramite proxy di lettura
-def fetch_page():
+def fetch_page(URL=URL):
     errs = []
     try: return get(URL), "direct", errs
     except Exception as e: errs.append(f"direct: {e}")
@@ -23,14 +23,7 @@ def fetch_page():
         except Exception as e: errs.append(f"{name}: {e}")
     raise RuntimeError("; ".join(errs))
 
-def main():
-    now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes")
-    try:
-        h, via, errs = fetch_page()
-    except Exception as e:
-        old = json.loads(OUT.read_text()) if OUT.exists() else {}
-        old["error"] = f"fetch failed {now}: {e}"
-        OUT.write_text(json.dumps(old, ensure_ascii=False, indent=1)); return
+def parse_lifts(h):
     lifts = []
     for block in re.split(r'<div class="c-snowreportdetail__tablerow"[^>]*>', h)[1:]:
         n = re.search(r'tablerowname@portrait"[^>]*>\s*<span>(.*?)</span>', block, re.S)
@@ -40,8 +33,28 @@ def main():
         name = re.sub(r"^\d+\s+", "", name)
         name = re.sub(r"\s*-\s*\d+\s*posti$", "", name)
         lifts.append({"name": name, "status": s.group(1)})
+    return lifts
+
+def main():
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes")
+    try:
+        h, via, errs = fetch_page()
+    except Exception as e:
+        old = json.loads(OUT.read_text()) if OUT.exists() else {}
+        old["error"] = f"fetch failed {now}: {e}"
+        OUT.write_text(json.dumps(old, ensure_ascii=False, indent=1)); return
+    lifts = parse_lifts(h)
     a = re.search(r'c-snowreportdetail__headeralert"[^>]*>(.*?)</div>', h, re.S)
     alert = html.unescape(re.sub(r"<[^>]+>", " ", a.group(1))).strip() if a else ""
+    # domani (stessa pagina con day=tomorrow)
+    tom = None
+    try:
+        ht, _, _ = fetch_page(URL.replace("day=today", "day=tomorrow"))
+        tl = parse_lifts(ht)
+        if tl:
+            d = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1, days=1)).date().isoformat()  # ora italiana (circa)
+            tom = {"date": d, "lifts": tl}
+    except Exception: pass
     old = json.loads(OUT.read_text()) if OUT.exists() else {}
     mods = set()
     hrefs = [m for t in re.findall(r'<link[^>]*>', h) if 'stylesheet' in t or '.css' in t for m in re.findall(r'href="([^"]+)"', t)]
@@ -53,6 +66,7 @@ def main():
         old["error"] = f"no lifts parsed {now} via {via}"
         OUT.write_text(json.dumps(old, ensure_ascii=False, indent=1)); return
     data = {"source": URL, "lifts": lifts, "alert": alert, "css_modifiers": sorted(mods)}
+    data["tomorrow"] = tom if tom is not None else old.get("tomorrow")  # il client lo mostra solo se "date" = domani
     if {k: old.get(k) for k in data} == data:
         old["checked"] = now; old.pop("error", None); data = old
     else:

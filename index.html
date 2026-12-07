@@ -271,6 +271,7 @@ html{overflow-x:clip}
 .lifts .ld{width:11px;height:11px;border-radius:50%;background:#666;flex:none}
 .lifts .ld.open{background:#3ddc6b;box-shadow:0 0 8px rgba(61,220,107,.8)}
 .lifts .ld.close{background:#e5383b}
+.lifts .ltm{width:100%;justify-content:center;flex-wrap:wrap;white-space:normal;gap:4px;color:var(--muted);font-size:.85rem;padding-top:6px;border-top:1px solid var(--line)}.lifts .ltm b{color:var(--ink);margin-right:3px}.lifts .ltm .ld{width:8px;height:8px;box-shadow:none}.lifts .ltm .ld:last-of-type{margin-right:3px}
 .lifts .ln{width:100%;text-align:center;font-family:var(--body);font-weight:400;text-transform:none;letter-spacing:0;font-size:.82rem;color:var(--muted)}
 #webcam>.note{color:var(--muted);font-size:.85rem;margin-top:10px}
 .cams{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -2449,8 +2450,17 @@ async function loadLifts(){
     const t=x.status==="open"?"aperto":x.status==="close"?"chiuso":"stato n.d.";
     return `<span class="li" title="${x.name}: ${t}"><span class="ld ${st}"></span>${short(x.name)}</span>`;}).join("");
   const chk=j.checked?new Date(j.checked).toLocaleString(LOC,{weekday:"short",hour:"2-digit",minute:"2-digit"}):"";
-  const note=(j.alert?j.alert+" · ":"")+(chk?`agg. ${chk} · `:"")+"fonte PromoTurismoFVG ↗";
-  el.innerHTML=`<span class="lk"><svg class="gic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4l20 3"/><path d="M12 5.5V9"/><rect x="6" y="9" width="12" height="11" rx="2.5"/><path d="M6 14h12"/><path d="M10 9v5M14 9v5"/></svg>Impianti</span>${items}<span class="ln">${note}</span>`;
+  // domani (PromoTurismoFVG, pagina day=tomorrow) – solo se i dati sono davvero per domani
+  let tomH=""; const T=j.tomorrow, tISO=new Date(Date.now()+864e5).toLocaleDateString("sv-SE",{timeZone:"Europe/Rome"});
+  if(T&&T.date===tISO&&(T.lifts||[]).length){
+    const TL=T.lifts.filter(x=>!/tappeto/i.test(x.name)).sort((a,b)=>order(a.name)-order(b.name)), op=TL.filter(x=>x.status==="open");
+    const txt=!TL.length?"":op.length===TL.length?L2("tutti aperti","all open","vse odprte"):!op.length?L2("chiusi","closed","zaprte"):op.length>=TL.length-op.length?L2("chiuso: ","closed: ","zaprto: ")+TL.filter(x=>x.status!=="open").map(x=>tr(short(x.name))).join(", "):L2("aperto: ","open: ","odprto: ")+op.map(x=>tr(short(x.name))).join(", ");
+    if(txt) tomH=`<span class="li ltm"><b>${L2("Domani","Tomorrow","Jutri")}</b>${TL.map(x=>`<span class="ld ${known(x.status)?x.status:""}" title="${x.name}"></span>`).join("")}${txt}</span>`;
+  }
+  // l'avviso di PromoTurismoFVG resta "Apertura invernale prevista per …" anche dopo l'apertura: nascondilo se gli impianti sono aperti
+  const alertTxt=(j.alert&&!(LIFTS_ON&&/apertura.*prevista/i.test(j.alert)))?j.alert:"";
+  const note=(alertTxt?alertTxt+" · ":"")+(chk?`agg. ${chk} · `:"")+"fonte PromoTurismoFVG ↗";
+  el.innerHTML=`<span class="lk"><svg class="gic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4l20 3"/><path d="M12 5.5V9"/><rect x="6" y="9" width="12" height="11" rx="2.5"/><path d="M6 14h12"/><path d="M10 9v5M14 9v5"/></svg>Impianti</span>${items}${tomH}<span class="ln">${note}</span>`;
 }
 loadLifts();
 
