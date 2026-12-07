@@ -2003,13 +2003,18 @@ function renderMT(){
 window.addEventListener("resize",()=>{if(FC&&FCV==="new"&&!MT)renderStrip();});
 
 function median(a){const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:null}
-function newSnow24(snow){
-  if(snow.length<8) return null;
-  const lastT=snow[snow.length-1].t;
-  const now=median(snow.filter(x=>x.t>new Date(lastT-3600e3)).map(x=>x.v));
-  const base=Math.min(...snow.filter(x=>x.t>=new Date(lastT-24*3600e3)).map(x=>x.v));
-  return Math.max(0,Math.round(now-base));
+// nuova neve: mediane orarie (il minimo dei dati grezzi è gonfiato dal rumore del sensore); sotto 2 cm = rumore → 0
+function newSnowCm(snow,hh){
+  if(!snow||snow.length<8) return null;
+  const H=3600e3, lt=snow[snow.length-1].t, b={};
+  snow.filter(x=>x.t>=new Date(lt-hh*H)).forEach(x=>{const k=Math.floor(x.t/H);(b[k]=b[k]||[]).push(x.v);});
+  const ks=Object.keys(b).map(Number).sort((a,c)=>a-c); if(ks.length<4) return null;
+  const ser=ks.map(k=>median(b[k]));
+  const now=median(snow.filter(x=>x.t>new Date(lt-3600e3)).map(x=>x.v));
+  const d=Math.round(now-Math.min(...ser));
+  return d>=2?d:0;
 }
+function newSnow24(snow){ return newSnowCm(snow,24); }
 // POWDER! po zadnjem sneženju (Luka 26. 11. 2026): sneženje = ure, ko višina snega naraste ≥3 cm nad minimum prejšnjih 6 h, s premori < 12 h;
 // velja, če je zadnje sneženje z ≥15 cm končano < 48 h, ali ≤ 5 dni, če po koncu temperatura (urna mediana, postaja 541) ni presegla 0 °C
 let PWD=null;
@@ -2323,13 +2328,7 @@ document.addEventListener("click",ev=>{
 let BUL=null;
 const COND={minBase:50, thinBase:80, slabSnow:10, bigSnow:30, slabWind:25, slabGust:50, gustHi:60, gustVHi:80, snowSoon:10};
 const L2=(it,en,sl)=>LANG==="en"?en:LANG==="sl"?(sl!==undefined?sl:tr(it)):it;
-function newSnowH(snow,hh){
-  if(!snow||snow.length<8) return null;
-  const lt=snow[snow.length-1].t;
-  const now=median(snow.filter(x=>x.t>new Date(lt-3600e3)).map(x=>x.v));
-  const base=Math.min(...snow.filter(x=>x.t>=new Date(lt-hh*3600e3)).map(x=>x.v));
-  return Math.max(0,Math.round(now-base));
-}
+function newSnowH(snow,hh){ return newSnowCm(snow,hh); }
 // ultima nevicata negli ultimi 96 h: accumulo massimo (su mediane orarie) e ora di fine
 function snowEvent(snow){
   const cut=Date.now()-96*3600e3, hh={};
