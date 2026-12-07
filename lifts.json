@@ -3,19 +3,19 @@
  "lifts": [
   {
    "name": "Telecabina Canin",
-   "status": "close"
+   "status": "open"
   },
   {
    "name": "Funifor Prevala",
-   "status": "close"
+   "status": "open"
   },
   {
    "name": "Seggiovia Gilberti",
-   "status": "close"
+   "status": "open"
   },
   {
    "name": "Tappeto Campo Scuola",
-   "status": "close"
+   "status": "open"
   }
  ],
  "alert": "Apertura invernale prevista per sabato 5 dicembre 2026.",
@@ -23,7 +23,7 @@
   "close",
   "open"
  ],
- "updated": "2026-11-15T23:10+00:00",
- "checked": "2026-12-04T07:25+00:00",
- "error": "no lifts parsed 2026-12-07T09:32+00:00 via jina"
+ "updated": "2026-12-07T09:35+00:00",
+ "checked": "2026-12-07T09:35+00:00",
+ "via": "jina"
 }
