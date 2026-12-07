@@ -229,6 +229,26 @@ html{overflow-x:clip}
 .avabox{background:var(--bg-2);border:1px solid var(--line);border-top:4px solid var(--ice);padding:20px 22px;margin-bottom:16px;text-align:center}
 .avabox .lights{max-width:420px;margin:12px auto 8px}
 .avabox .note{color:var(--muted);font-size:.95rem;margin-top:4px}
+.bday{display:flex;gap:6px;justify-content:center;margin:6px 0 12px}
+.bday button{flex:1;max-width:210px;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:.85rem;border-radius:10px;cursor:pointer;white-space:nowrap}
+@media(max-width:420px){.bday button{font-size:.78rem;padding:8px 6px;gap:6px}}
+.bday button.on{background:rgba(120,200,255,.14);border-color:var(--ice);color:var(--ink)}
+.bday i{font-style:normal;color:#111;font-weight:800;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:.8rem}
+.bday i.nd{background:rgba(255,255,255,.15);color:var(--muted)}
+.bbody{text-align:left;max-width:620px;margin:0 auto;color:var(--ink)}
+.bbody p{margin:8px 0;font-size:.92rem;line-height:1.45;color:var(--muted)}.bbody p b{color:var(--ink)}
+.bbody .bhl{color:var(--ink);font-size:.95rem}
+.bday-d{text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:8px}.bday-d::first-letter{text-transform:uppercase}
+.brat{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin:0 0 10px;font-size:.9rem}
+.brat span{display:inline-flex;align-items:center;gap:6px}
+.brat i{font-style:normal;color:#111;font-weight:800;width:22px;height:22px;border-radius:5px;display:inline-grid;place-items:center;font-size:.8rem}
+.bprob{display:grid;gap:8px;margin:6px 0 10px}
+.bp{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.bp b{display:block;font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;font-size:1rem}
+.bp span{display:block;font-size:.85rem;color:var(--muted)}
+.brose{width:54px;height:54px;flex:none}.brose text{font-size:6px;fill:#fff;font-weight:700}
+.btend{margin:10px 0;padding:8px 12px;border-left:3px solid var(--ice);background:rgba(255,255,255,.03);font-size:.9rem;color:var(--muted)}.btend b{color:var(--ink)}
+.btend.big{text-align:center;border-left:0;border-top:3px solid var(--ice)}.btend.big b{font-size:1.1rem}.btend p,.btend small{font-family:inherit;font-weight:400;text-transform:none;letter-spacing:0}.btend.big p{font-size:.92rem;line-height:1.45;color:var(--muted)}.btend small{display:block;margin-top:6px;font-size:.8rem;color:var(--muted)}
 .lifts{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;margin:18px auto 0;padding:9px 14px;max-width:640px;background:rgba(0,0,0,.6);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-family:var(--display);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:.95rem}
 .lifts:empty{display:none}
 .lifts:hover{border-color:var(--ice)}
@@ -2026,31 +2046,92 @@ function renderPowder(){
 
 const DANGER={low:[1,"1 · Debole"],moderate:[2,"2 · Moderato"],considerable:[3,"3 · Marcato"],high:[4,"4 · Forte"],very_high:[5,"5 · Molto forte"]};
 const DCOL={1:"#ccff66",2:"#ffff00",3:"#ff9900",4:"#ff0000",5:"#ff0000"};
-function parseBulletin(j){
-  const b=(j.bulletins||[]).find(x=>(x.regions||[]).some(r=>r.regionID===CONFIG.bulletin.region));
-  if(!b) return null;
-  if(new Date(b.validTime.endTime)<new Date()) return {expired:true};
-  let max=0,txt="",elev="";
-  (b.dangerRatings||[]).forEach(d=>{const v=DANGER[d.mainValue]; if(v&&v[0]>max){max=v[0];txt=v[1];
-    elev=d.elevation?(d.elevation.lowerBound?`sopra ${d.elevation.lowerBound} m`:d.elevation.upperBound?`sotto ${d.elevation.upperBound} m`:""):""}});
-  return {level:max,txt,elev,highlights:(b.avalancheActivity||{}).highlights||"",
-    day:new Date(new Date(b.validTime.startTime).getTime()+12*3600e3).toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long"})};
+// Bollettino AINEVA (CAAMLv6): oggi + domani (dopo le 17 c'è il bollettino di domani, prima solo la tendenza)
+const BPROB={new_snow:["❄️","Neve fresca","New snow","Nov sneg"],wind_slab:["🌬️","Neve ventata","Wind slab","Napihan sneg"],
+  persistent_weak_layers:["🧱","Strati deboli persistenti","Persistent weak layers","Obstojne šibke plasti"],wet_snow:["💧","Neve bagnata","Wet snow","Moker sneg"],
+  gliding_snow:["🐟","Valanghe di slittamento","Gliding snow","Drsenje snežne odeje"],cornices:["🌊","Cornici","Cornices","Opasti"],
+  favourable_situation:["✅","Situazione favorevole","Favourable situation","Ugodne razmere"],no_distinct_avalanche_problem:["➖","Nessun problema evidente","No distinct problem","Ni izrazitega problema"]};
+const BFREQ={none:["nessuno","none","brez"],few:["pochi punti","few spots","redka mesta"],some:["alcuni punti","some spots","nekatera mesta"],many:["molti punti","many spots","številna mesta"]};
+const BSIZE={1:["valanghe piccole","small avalanches","majhni plazovi"],2:["valanghe medie","medium avalanches","srednje veliki plazovi"],3:["valanghe grandi","large avalanches","veliki plazovi"],4:["valanghe molto grandi","very large avalanches","zelo veliki plazovi"],5:["valanghe estreme","extreme avalanches","izjemno veliki plazovi"]};
+const BSTAB={good:["buona","good","dobra"],fair:["discreta","fair","zmerna"],poor:["debole","poor","slaba"],very_poor:["molto debole","very poor","zelo slaba"]};
+const BTEND={decreasing:["↘","In diminuzione","Decreasing","Upada"],steady:["→","Stabile","Steady","Nespremenjena"],increasing:["↗","In aumento","Increasing","Narašča"]};
+const L3=a=>a?L2(a[0],a[1],a[2]):"";
+function bElev(e){ if(!e) return ""; const lo=e.lowerBound, up=e.upperBound;
+  const f=v=>v==="treeline"?L2("limite del bosco","treeline","gozdna meja"):v+" m";
+  return lo&&up?`${f(lo)}–${f(up)}`:lo?L2("sopra ","above ","nad ")+f(lo):up?L2("sotto ","below ","pod ")+f(up):""; }
+function bTxt(s){ return String(s||"").replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).trim().replace(/\n+/g,"<br>"); }
+function aspRose(asp){ // 8 settori, N in alto
+  const K=["N","NE","E","SE","S","SW","W","NW"], on=new Set(asp||[]);
+  const seg=K.map((k,i)=>{const a0=(i*45-22.5-90)*Math.PI/180,a1=(i*45+22.5-90)*Math.PI/180,r=15;
+    return `<path d="M16 16L${(16+r*Math.cos(a0)).toFixed(1)} ${(16+r*Math.sin(a0)).toFixed(1)}A${r} ${r} 0 0 1 ${(16+r*Math.cos(a1)).toFixed(1)} ${(16+r*Math.sin(a1)).toFixed(1)}Z" fill="${on.has(k)?"var(--ice)":"rgba(255,255,255,.08)"}" stroke="#111" stroke-width="1"/>`;}).join("");
+  return `<svg class="brose" viewBox="0 0 32 32" aria-hidden="true">${seg}<text x="16" y="7" text-anchor="middle">${DIRS[0]}</text></svg>`;
 }
+function parseBulletin(j,jt){
+  const pick=x=>(x&&x.bulletins||[]).find(b=>(b.regions||[]).some(r=>r.regionID===CONFIG.bulletin.region));
+  const b=pick(j); if(!b) return null; const t=pick(jt)||b;
+  const start=new Date(b.validTime.startTime), end=new Date(b.validTime.endTime);
+  let max=0,txt="",elev="";
+  const R=(b.dangerRatings||[]).map(d=>{const v=DANGER[d.mainValue]||[0,""]; if(v[0]>max){max=v[0];txt=v[1];
+    elev=d.elevation?(d.elevation.lowerBound?`sopra ${d.elevation.lowerBound} m`:d.elevation.upperBound?`sotto ${d.elevation.upperBound} m`:""):"";}
+    return {l:v[0],elev:d.elevation,per:d.validTimePeriod||"all_day"};}).filter(r=>r.l);
+  return {level:max,txt,elev,start,end,expired:end<new Date(),R,
+    probs:(b.avalancheProblems||[]),
+    highlights:((t.avalancheActivity||{}).highlights||""),act:((t.avalancheActivity||{}).comment||""),
+    snow:((t.snowpackStructure||{}).comment||""),tend:(t.tendency||[]).filter(x=>x.highlights||x.tendencyType),
+    date:new Date(start.getTime()+12*3600e3), day:new Date(start.getTime()+12*3600e3).toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long"})};
+}
+let BDAYS=[], BSEL=0;
 async function loadBulletin(){
-  const AF="https://bollettini.aineva.it/albina_files/latest/", pdf=AF+"IT-36_"+(LANG==="it"?"it":"en")+".pdf";
-  let link=`<a href="${CONFIG.bulletin.page}" target="_blank" rel="noopener">Bollettino valanghe FVG ↗</a>`;
-  const show=(lvl,txt,note,chip)=>{
-    document.querySelectorAll(".lights span").forEach(s=>s.classList.toggle("on",+s.dataset.l===lvl));
-    $("semLvl").textContent=txt; $("semNote").innerHTML=note;
-    
-  };
-  let j=null;
-  try{ const r=await fetch(CONFIG.bulletin.url,{cache:"no-store"}); if(r.ok) j=await r.json(); }catch(e){}
-  const b=j&&parseBulletin(j);
-  BUL=(b&&!b.expired&&b.level)?b:{level:0}; renderCond();
-  if(!b||b.expired||!b.level){ show(0,"Non disponibile",`Nessun bollettino valido oggi (fuori stagione?). ${link}`,"n.d."); return; }
-  link=`<a href="${pdf}" target="_blank" rel="noopener">Bollettino valanghe FVG ↗</a>`;
-  show(b.level,b.txt,`${b.elev?b.elev+" · ":""}${b.day}<br>${b.highlights}<a class="bmap" href="${pdf}" target="_blank" rel="noopener"><img src="${AF}fd_IT-36_map.jpg" alt="Mappa pericolo valanghe FVG" loading="lazy" onerror="this.parentNode.remove()"></a>${link}`,b.txt.split(" · ")[1]);
+  const AF="https://bollettini.aineva.it/albina_files/", bl=LANG==="it"?"it":"en";
+  const iso=d=>d.toLocaleDateString("sv-SE",{timeZone:"Europe/Rome"});
+  const today=iso(new Date()), tomorrow=iso(new Date(Date.now()+864e5));
+  const get=async u=>{try{const r=await fetch(u,{cache:"no-store"}); return r.ok?await r.json():null;}catch(e){return null;}};
+  const dated=(d,l)=>`${AF}${d}/${d}_IT-36_${l}_CAAMLv6.json`;
+  const one=async d=>{ const [a,b]=await Promise.all([get(dated(d,"it")),bl!=="it"?get(dated(d,bl)):null]);
+    const p=a&&parseBulletin(a,b); if(p){p.iso=d; p.pdf=`${AF}${d}/${d}_IT-36_${bl}.pdf`; p.map=`${AF}${d}/fd_IT-36_map.jpg`;} return p; };
+  let [bT,bD]=await Promise.all([one(today),one(tomorrow)]);
+  if(!bT){ // ripiego: cartella "latest"
+    const [a,b]=await Promise.all([get(AF+"latest/IT-36_it_CAAMLv6.json"),bl!=="it"?get(AF+`latest/IT-36_${bl}_CAAMLv6.json`):null]);
+    const p=a&&parseBulletin(a,b);
+    if(p&&!p.expired){ p.pdf=AF+`latest/IT-36_${bl}.pdf`; p.map=AF+"latest/fd_IT-36_map.jpg"; if(p.start>new Date()) bD=bD||p; else bT=p; }
+  }
+  BDAYS=[bT,bD]; BSEL=0;
+  BUL=(bT&&!bT.expired&&bT.level)?bT:{level:0}; renderCond();
+  renderBulletin();
+}
+function renderBulletin(){
+  const [bT,bD]=BDAYS, link=u=>`<a href="${u||CONFIG.bulletin.page}" target="_blank" rel="noopener">${L2("Bollettino valanghe FVG","FVG avalanche bulletin","Plazovni bilten FVG")} ↗</a>`;
+  const lights=l=>document.querySelectorAll(".lights span").forEach(s=>s.classList.toggle("on",+s.dataset.l===l));
+  if(!bT&&!bD){ lights(0); $("semLvl").textContent=L2("Non disponibile","Not available","Ni na voljo");
+    $("semNote").innerHTML=`${L2("Nessun bollettino valido oggi (fuori stagione?).","No valid bulletin today (off season?).","Danes ni veljavnega biltena (izven sezone?).")} ${link()}`; return; }
+  const dname=(b,i)=>{const d=b?b.date:new Date(Date.now()+i*864e5); return (i===0?L2("Oggi","Today","Danes"):L2("Domani","Tomorrow","Jutri"))+` · ${d.toLocaleDateString(LOC,{weekday:"short",day:"numeric"})}`;};
+  const tabs=`<div class="bday" role="tablist">${[0,1].map(i=>{const b=BDAYS[i];
+    return `<button data-d="${i}" class="${i===BSEL?"on":""}">${dname(b,i)}${b&&b.level?`<i style="background:${DCOL[b.level]}">${b.level}</i>`:`<i class="nd">?</i>`}</button>`;}).join("")}</div>`;
+  const b=BDAYS[BSEL];
+  let body="";
+  if(!b){ // domani non ancora pubblicato: tendenza dal bollettino di oggi
+    lights(0); $("semLvl").textContent=L2("Tendenza","Trend","Obeti");
+    const t=(bT&&bT.tend||[])[0], tt=t&&BTEND[t.tendencyType];
+    body=`<div class="btend big">${tt?`<b>${tt[0]} ${L2(tt[1],tt[2],tt[3])}</b>`:""}${t&&t.highlights?`<p>${bTxt(t.highlights)}</p>`:""}`+
+      `<small>${L2("Il bollettino di domani esce verso le 17:00.","Tomorrow's bulletin is published around 17:00.","Bilten za jutri izide okoli 17. ure.")}</small></div>`;
+  } else {
+    lights(b.level); $("semLvl").textContent=tr(b.txt);
+    const per={earlier:L2("mattino","morning","dopoldne"),later:L2("pomeriggio","afternoon","popoldne")};
+    const rat=b.R.length>1||b.R.some(r=>r.elev)?`<div class="brat">${b.R.slice().sort((x,y)=>y.l-x.l).map(r=>`<span><i style="background:${DCOL[r.l]}">${r.l}</i>${bElev(r.elev)||L2("tutte le quote","all elevations","vse višine")}${r.per!=="all_day"&&per[r.per]?" · "+per[r.per]:""}</span>`).join("")}</div>`:"";
+    const probs=b.probs.length?`<div class="bprob">${b.probs.map(p=>{const P=BPROB[p.problemType]||["⚠️",p.problemType,p.problemType,p.problemType];
+      const meta=[bElev(p.elevation)||L2("tutte le quote","all elevations","vse višine"),p.frequency&&BFREQ[p.frequency]?L3(BFREQ[p.frequency]):"",p.avalancheSize&&BSIZE[p.avalancheSize]?L3(BSIZE[p.avalancheSize]):"",p.snowpackStability&&BSTAB[p.snowpackStability]?L2("stabilità ","stability ","stabilnost ")+L3(BSTAB[p.snowpackStability]):""].filter(Boolean);
+      const asp=(p.aspects||[]).length&&p.aspects.length<8?["N","NE","E","SE","S","SW","W","NW"].filter(a=>p.aspects.includes(a)).map(a=>DIRS[["N","NE","E","SE","S","SW","W","NW"].indexOf(a)]).join(" "):L2("tutte le esposizioni","all aspects","vse ekspozicije");
+      return `<div class="bp">${aspRose(p.aspects&&p.aspects.length?p.aspects:["N","NE","E","SE","S","SW","W","NW"])}<div><b>${P[0]} ${L2(P[1],P[2],P[3])}</b><span>${asp}</span><span>${meta.join(" · ")}</span></div></div>`;}).join("")}</div>`:"";
+    const t=(b.tend||[])[0], tt=t&&BTEND[t.tendencyType];
+    body=`<div class="bday-d">${b.day}</div>${rat}${probs}`+
+      (b.highlights?`<p class="bhl">${bTxt(b.highlights)}</p>`:"")+
+      (b.act?`<p><b>${L2("Valanghe","Avalanches","Plazovi")}:</b> ${bTxt(b.act)}</p>`:"")+
+      (b.snow?`<p><b>${L2("Manto nevoso","Snowpack","Snežna odeja")}:</b> ${bTxt(b.snow)}</p>`:"")+
+      (BSEL===1||!BDAYS[1]?(tt||t&&t.highlights?`<div class="btend"><b>${L2("Tendenza","Trend","Obeti")}${tt?` ${tt[0]} ${L2(tt[1],tt[2],tt[3])}`:""}</b>${t.highlights&&BSEL===1?` ${bTxt(t.highlights)}`:""}</div>`:""):"")+
+      `<a class="bmap" href="${b.pdf}" target="_blank" rel="noopener"><img src="${b.map}" alt="${L2("Mappa pericolo valanghe FVG","FVG avalanche danger map","Karta nevarnosti plazov FVG")}" loading="lazy" onerror="this.parentNode.remove()"></a>`;
+  }
+  $("semNote").innerHTML=tabs+`<div class="bbody">${body}</div>`+link(b&&b.pdf);
+  $("semNote").querySelectorAll(".bday button").forEach(x=>x.onclick=()=>{BSEL=+x.dataset.d; renderBulletin();});
 }
 
 

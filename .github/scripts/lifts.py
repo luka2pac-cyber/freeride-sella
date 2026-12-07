@@ -13,7 +13,7 @@ def fetch_page():
     try: return get(URL), "direct", errs
     except Exception as e: errs.append(f"direct: {e}")
     for name, u, hd in [
-        ("jina", "https://r.jina.ai/" + URL, {"X-Return-Format": "html", "X-Timeout": "40", "User-Agent": UA["User-Agent"]}),
+        ("jina", "https://r.jina.ai/" + URL, {"X-Return-Format": "html", "X-Timeout": "40", "X-Locale": "it-IT", "Accept-Language": "it-IT,it", "User-Agent": UA["User-Agent"]}),
         ("allorigins", "https://api.allorigins.win/raw?url=" + urllib.parse.quote(URL, safe=""), UA),
     ]:
         try:
@@ -32,15 +32,15 @@ def main():
         old["error"] = f"fetch failed {now}: {e}"
         OUT.write_text(json.dumps(old, ensure_ascii=False, indent=1)); return
     lifts = []
-    for block in re.split(r'<div class="c-snowreportdetail__tablerow">', h)[1:]:
-        n = re.search(r'tablerowname@portrait">\s*<span>(.*?)</span>', block, re.S)
+    for block in re.split(r'<div class="c-snowreportdetail__tablerow"[^>]*>', h)[1:]:
+        n = re.search(r'tablerowname@portrait"[^>]*>\s*<span>(.*?)</span>', block, re.S)
         s = re.search(r'o-status--([\w-]+)', block)
         if not n or not s: continue
         name = html.unescape(n.group(1)).strip()
         name = re.sub(r"^\d+\s+", "", name)
         name = re.sub(r"\s*-\s*\d+\s*posti$", "", name)
         lifts.append({"name": name, "status": s.group(1)})
-    a = re.search(r'c-snowreportdetail__headeralert">(.*?)</div>', h, re.S)
+    a = re.search(r'c-snowreportdetail__headeralert"[^>]*>(.*?)</div>', h, re.S)
     alert = html.unescape(re.sub(r"<[^>]+>", " ", a.group(1))).strip() if a else ""
     old = json.loads(OUT.read_text()) if OUT.exists() else {}
     mods = set()
@@ -51,8 +51,6 @@ def main():
     if not mods: mods = set(old.get("css_modifiers") or [])
     if not lifts:
         old["error"] = f"no lifts parsed {now} via {via}"
-        i = h.find("c-snowreportdetail__tablerow")
-        pathlib.Path("lifts_debug.txt").write_text(h[max(0, i-300):i+4000])
         OUT.write_text(json.dumps(old, ensure_ascii=False, indent=1)); return
     data = {"source": URL, "lifts": lifts, "alert": alert, "css_modifiers": sorted(mods)}
     if {k: old.get(k) for k in data} == data:
