@@ -51,6 +51,8 @@ def main():
     if not mods: mods = set(old.get("css_modifiers") or [])
     if not lifts:
         old["error"] = f"no lifts parsed {now} via {via}"
+        i = h.find("c-snowreportdetail__tablerow")
+        pathlib.Path("lifts_debug.txt").write_text(h[max(0, i-300):i+4000])
         OUT.write_text(json.dumps(old, ensure_ascii=False, indent=1)); return
     data = {"source": URL, "lifts": lifts, "alert": alert, "css_modifiers": sorted(mods)}
     if {k: old.get(k) for k in data} == data:

@@ -19,5 +19,5 @@ jobs:
           git config user.name "lifts-bot"
           git config user.email "lifts-bot@users.noreply.github.com"
           git pull -q --rebase || true
-          git add lifts.json kanin.json 2>/dev/null || git add lifts.json
+          git add lifts.json kanin.json lifts_debug.txt 2>/dev/null || git add lifts.json
           git diff --cached --quiet || (git commit -m "Stato impianti aggiornato" && git push)
