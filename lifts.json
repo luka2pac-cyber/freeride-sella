@@ -23,8 +23,28 @@
   "close",
   "open"
  ],
- "updated": "2026-12-07T09:35+00:00",
- "checked": "2026-12-07T09:35+00:00",
- "via": "jina",
- "error": "fetch failed 2026-12-07T09:40+00:00: direct: <urlopen error timed out>; jina: HTTP Error 401: Unauthorized; allorigins: HTTP Error 520: <none>"
+ "tomorrow": {
+  "date": "2026-12-08",
+  "lifts": [
+   {
+    "name": "Telecabina Canin",
+    "status": "open"
+   },
+   {
+    "name": "Funifor Prevala",
+    "status": "open"
+   },
+   {
+    "name": "Seggiovia Gilberti",
+    "status": "open"
+   },
+   {
+    "name": "Tappeto Campo Scuola",
+    "status": "open"
+   }
+  ]
+ },
+ "updated": "2026-12-07T09:42+00:00",
+ "checked": "2026-12-07T09:42+00:00",
+ "via": "jina"
 }
