@@ -1,5 +1,5 @@
 """Legge lo stato impianti di Sella Nevea da turismofvg.it (Infoneve) e scrive lifts.json."""
-import urllib.request, urllib.parse, re, json, html, pathlib, datetime
+import urllib.request, urllib.parse, re, json, html, pathlib, datetime, time
 URL = "https://www.turismofvg.it/montagna/infoneve?hub=sella&day=today&type=4"
 UA = {"User-Agent": "Mozilla/5.0 (freeride-sella status bot)"}
 OUT = pathlib.Path("lifts.json")
@@ -16,11 +16,13 @@ def fetch_page(URL=URL):
         ("jina", "https://r.jina.ai/" + URL, {"X-Return-Format": "html", "X-Timeout": "40", "X-Locale": "it-IT", "Accept-Language": "it-IT,it", "User-Agent": UA["User-Agent"]}),
         ("allorigins", "https://api.allorigins.win/raw?url=" + urllib.parse.quote(URL, safe=""), UA),
     ]:
-        try:
-            h = get(u, hd, timeout=60)
-            if "c-snowreportdetail__tablerow" in h: return h, name, errs
-            errs.append(f"{name}: no table ({len(h)} B)")
-        except Exception as e: errs.append(f"{name}: {e}")
+        for attempt in range(3):
+            try:
+                h = get(u, hd, timeout=60)
+                if "c-snowreportdetail__tablerow" in h: return h, name, errs
+                errs.append(f"{name}: no table ({len(h)} B)")
+            except Exception as e: errs.append(f"{name}: {e}")
+            time.sleep(8 * (attempt + 1))
     raise RuntimeError("; ".join(errs))
 
 def parse_lifts(h):
@@ -49,6 +51,7 @@ def main():
     # domani (stessa pagina con day=tomorrow)
     tom = None
     try:
+        time.sleep(10)
         ht, _, _ = fetch_page(URL.replace("day=today", "day=tomorrow"))
         tl = parse_lifts(ht)
         if tl:
