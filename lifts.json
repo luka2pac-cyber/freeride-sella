@@ -18,13 +18,13 @@
    "status": "open"
   }
  ],
- "alert": "Apertura invernale prevista per sabato 5 dicembre 2026.",
+ "alert": "Il collegamento Ski Bus tra Piazzale Slovenia e la Telecabina del Canin è operativo tutti i weekend e tutti i giorni dal 24/12 al 06/01.",
  "css_modifiers": [
   "close",
   "open"
  ],
  "tomorrow": {
-  "date": "2026-12-08",
+  "date": "2026-12-09",
   "lifts": [
    {
     "name": "Telecabina Canin",
@@ -44,7 +44,7 @@
    }
   ]
  },
- "updated": "2026-12-07T09:42+00:00",
- "checked": "2026-12-07T10:30+00:00",
+ "updated": "2026-12-08T00:01+00:00",
+ "checked": "2026-12-08T00:01+00:00",
  "via": "jina"
 }
