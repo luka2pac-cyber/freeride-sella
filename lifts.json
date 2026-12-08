@@ -18,7 +18,7 @@
    "status": "open"
   }
  ],
- "alert": "08/12 Ski Bus non disponibile causa guasto.\nIl collegamento Ski Bus tra Piazzale Slovenia e la Telecabina del Canin è operativo tutti i weekend e tutti i giorni dal 24/12 al 06/01.",
+ "alert": "Il collegamento Ski Bus tra Piazzale Slovenia e la Telecabina del Canin è operativo tutti i weekend e tutti i giorni dal 24/12 al 06/01.",
  "css_modifiers": [
   "close",
   "open"
@@ -44,7 +44,7 @@
    }
   ]
  },
- "updated": "2026-12-08T10:51+00:00",
- "checked": "2026-12-08T10:51+00:00",
+ "updated": "2026-12-08T22:13+00:00",
+ "checked": "2026-12-08T22:13+00:00",
  "via": "jina"
 }
