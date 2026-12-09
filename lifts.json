@@ -7,7 +7,7 @@
   },
   {
    "name": "Funifor Prevala",
-   "status": "open"
+   "status": "close"
   },
   {
    "name": "Seggiovia Gilberti",
@@ -18,7 +18,7 @@
    "status": "open"
   }
  ],
- "alert": "Il collegamento Ski Bus tra Piazzale Slovenia e la Telecabina del Canin è operativo tutti i weekend e tutti i giorni dal 24/12 al 06/01.",
+ "alert": "10.12.2026: PISTA 9 TURISTICA APERTA FINO A VALLE!\n\nIl collegamento Ski Bus tra Piazzale Slovenia e la Telecabina del Canin è operativo tutti i weekend e tutti i giorni dal 24/12 al 06/01.",
  "css_modifiers": [
   "close",
   "open"
@@ -32,7 +32,7 @@
    },
    {
     "name": "Funifor Prevala",
-    "status": "open"
+    "status": "close"
    },
    {
     "name": "Seggiovia Gilberti",
@@ -44,7 +44,7 @@
    }
   ]
  },
- "updated": "2026-12-09T06:50+00:00",
- "checked": "2026-12-09T06:50+00:00",
+ "updated": "2026-12-09T22:06+00:00",
+ "checked": "2026-12-09T22:06+00:00",
  "via": "jina"
 }
