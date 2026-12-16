@@ -24,7 +24,7 @@
   "open"
  ],
  "tomorrow": {
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "lifts": [
    {
     "name": "Telecabina Canin",
@@ -44,8 +44,7 @@
    }
   ]
  },
- "updated": "2026-12-15T02:52+00:00",
- "checked": "2026-12-15T22:41+00:00",
- "via": "jina",
- "error": "fetch failed 2026-12-16T09:58+00:00: direct: <urlopen error timed out>; jina: HTTP Error 401: Unauthorized; jina: HTTP Error 401: Unauthorized; jina: HTTP Error 401: Unauthorized; allorigins: HTTP Error 522: <none>; allorigins: HTTP Error 522: <none>; allorigins: HTTP Error 500: Internal Server Error"
+ "updated": "2026-12-16T19:54+00:00",
+ "checked": "2026-12-16T19:54+00:00",
+ "via": "jina"
 }
