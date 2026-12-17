@@ -1227,6 +1227,8 @@ const CONFIG = {
     ens: "https://api.open-meteo.com/v1/forecast?latitude=46.3743&longitude=13.4703&elevation=1837&hourly=temperature_2m,precipitation&models=ecmwf_ifs,dwd_icon_d2_native,italia_meteo_arpae_icon_2i,meteoswiss_icon_ch2,dmi_harmonie_arome_europe,dwd_icon_eu_native&timezone=Europe%2FRome&forecast_days=5",
     low: { lat: 46.3880, lon: 13.4825, elev: 1180 }, // Sella Nevea paese (Luka, 22. 11. 2026)
     ensMain: "ecmwf_ifs", // glavni model (Luka: najbližje bergfexu); ostali = razpon
+    snowTempModel: "meteoswiss_icon_ch2", // temperatura za delež snega pri ECMWF na 1837 m (17. 12. 2026)
+    lowTempModel: "ecmwf_ifs",            // temperatura v vasi 1180 m (17. 12. 2026)
     ensNames: {ecmwf_ifs:"ECMWF 9 km",dwd_icon_d2_native:"ICON-D2 2 km",italia_meteo_arpae_icon_2i:"ICON-2I 2 km",meteoswiss_icon_ch2:"ICON-CH2 2 km",dmi_harmonie_arome_europe:"HARMONIE 2 km",dwd_icon_eu_native:"ICON-EU 7 km"}
   },
   powderThreshold: 15,            // cm di neve fresca in 24 h per il "Powder alert"
@@ -1784,7 +1786,10 @@ function applyEns(j,e,elv){
   if(models.length<2) return;
   const idxE={}; H.time.forEach((t,k)=>idxE[t]=k);
   const per={}; // per model: per hour {p,s,smm}
-  models.forEach(m=>{ const P=H["precipitation_"+m], T=H["temperature_2m_"+m];
+  // Luka 17. 12. 2026: ECMWF je na 1837 m prehladen (10.–16. 12. −6 °C vs postaja 541) → delež snega za ECMWF padavine po temperaturi ICON-CH2 (−0,6 °C)
+  const TCH=H["temperature_2m_"+CONFIG.forecast.snowTempModel]||[];
+  models.forEach(m=>{ const P=H["precipitation_"+m], T0=H["temperature_2m_"+m];
+    const T=(!own&&m===CONFIG.forecast.ensMain)?T0.map((v,k)=>TCH[k]!=null?TCH[k]:v):T0;
     const S=H["snowfall_"+m]||[];
     per[m]=H.time.map((t,k)=>{ if(P[k]==null||T[k]==null) return null;
       if(own){ if(S[k]==null) return null;
@@ -1818,8 +1823,15 @@ function applyEns(j,e,elv){
     const sm=ks.reduce((a,k)=>a+hm[k],0), ss=ks.reduce((a,k)=>a+hs[k],0);
     fit(hp,pr[i]); fit(hs,sn[i]); if(ss>0) ks.forEach(k=>hm[k]*=sn[i]/ss); });
   d.snowfall_sum=sn; d.precipitation_sum=pr; d.rain_sum=rn; h.snowfall=hs; h.precipitation=hp; h.snow_mm=hm;
+  // vas 1180 m (Luka 17. 12. 2026): temperatura iz ECMWF – best match je bil 10.–16. 12. +2,5 °C pretopel (postaja 542), ECMWF −0,1 °C
+  if(own){ const TE=H["temperature_2m_"+CONFIG.forecast.lowTempModel];
+    if(TE&&TE.some(v=>v!=null)&&h.temperature_2m){
+      h.time.forEach((t,k)=>{ const ke=idxE[t]; if(ke!=null&&TE[ke]!=null) h.temperature_2m[k]=TE[ke]; });
+      d.time.forEach((day,i)=>{ const v=H.time.map((t,k)=>t.startsWith(day)?TE[k]:null).filter(x=>x!=null);
+        if(v.length>=20){ d.temperature_2m_max[i]=Math.max(...v); d.temperature_2m_min[i]=Math.min(...v); } });
+      j.tempModel=CONFIG.forecast.lowTempModel; } }
   j.ens={models,days}; j.ensPer={per,time:H.time,off:e.utc_offset_seconds||0};
-  j.ensNote=own?L2(`Neve, pioggia e precipitazioni a ${elv} m: valori dei modelli (Open-Meteo «snowfall»), ECMWF come valore principale (se manca: mediana); sotto il valore ↕ l'intervallo min–max di ${models.length} modelli (${models.map(m=>CONFIG.forecast.ensNames[m]).join(", ")}).`,`Snow, rain and precipitation at ${elv} m: model values (Open-Meteo «snowfall»), ECMWF as main value (if missing: median); below the value ↕ the min–max range of ${models.length} models (${models.map(m=>CONFIG.forecast.ensNames[m]).join(", ")}).`,`Sneg, dež in padavine na ${elv} m: vrednosti modelov (Open-Meteo «snowfall»), ECMWF kot glavna vrednost (če manjka: mediana); pod vrednostjo ↕ razpon min–max ${models.length} modelov (${models.map(m=>CONFIG.forecast.ensNames[m]).join(", ")}).`):L2(`Neve e precipitazioni: modello ECMWF (se manca: mediana dei modelli), quota ${elv} m; sotto il valore ↕ l'intervallo min–max di ${models.length} modelli (${models.map(m=>CONFIG.forecast.ensNames[m]).join(", ")}). Vento, sole e temperatura: Open-Meteo best match. Stima indicativa.`,`Snow and precipitation: ECMWF model (if missing: median of the models), elevation ${elv} m; below the value ↕ the min–max range of ${models.length} models (${models.map(m=>CONFIG.forecast.ensNames[m]).join(", ")}). Wind, sun and temperature: Open-Meteo best match. Indicative estimate.`,`Sneg in padavine: model ECMWF (če manjka: mediana modelov), višina ${elv} m; pod vrednostjo ↕ razpon min–max ${models.length} modelov (${models.map(m=>CONFIG.forecast.ensNames[m]).join(", ")}). Veter, sonce in temperatura: Open-Meteo best match. Okvirna ocena.`);
+  j.ensNote=own?L2(`Neve, pioggia e precipitazioni a ${elv} m: valori dei modelli (Open-Meteo «snowfall»), ECMWF come valore principale (se manca: mediana); sotto il valore ↕ l'intervallo min–max di ${models.length} modelli (${models.map(m=>CONFIG.forecast.ensNames[m]).join(", ")}). Temperatura: ECMWF.`,`Snow, rain and precipitation at ${elv} m: model values (Open-Meteo «snowfall»), ECMWF as main value (if missing: median); below the value ↕ the min–max range of ${models.length} models (${models.map(m=>CONFIG.forecast.ensNames[m]).join(", ")}). Temperature: ECMWF.`,`Sneg, dež in padavine na ${elv} m: vrednosti modelov (Open-Meteo «snowfall»), ECMWF kot glavna vrednost (če manjka: mediana); pod vrednostjo ↕ razpon min–max ${models.length} modelov (${models.map(m=>CONFIG.forecast.ensNames[m]).join(", ")}). Temperatura: ECMWF.`):L2(`Neve e precipitazioni: modello ECMWF (se manca: mediana dei modelli; neve/pioggia secondo la temperatura ICON-CH2), quota ${elv} m; sotto il valore ↕ l'intervallo min–max di ${models.length} modelli (${models.map(m=>CONFIG.forecast.ensNames[m]).join(", ")}). Vento, sole e temperatura: Open-Meteo best match. Stima indicativa.`,`Snow and precipitation: ECMWF model (if missing: median of the models; snow/rain by ICON-CH2 temperature), elevation ${elv} m; below the value ↕ the min–max range of ${models.length} models (${models.map(m=>CONFIG.forecast.ensNames[m]).join(", ")}). Wind, sun and temperature: Open-Meteo best match. Indicative estimate.`,`Sneg in padavine: model ECMWF (če manjka: mediana modelov; sneg/dež po temperaturi ICON-CH2), višina ${elv} m; pod vrednostjo ↕ razpon min–max ${models.length} modelov (${models.map(m=>CONFIG.forecast.ensNames[m]).join(", ")}). Veter, sonce in temperatura: Open-Meteo best match. Okvirna ocena.`);
   const nt=$("fcNote"); if(nt&&elv===1837) nt.textContent=j.ensNote;
 }
 function ensRg(j,i){ const x=j&&j.ens&&j.ens.days[i]; if(!x) return ""; const a=Math.round(x.min),b=Math.round(x.max); return a===b?"":`${a}–${b} cm`; }
