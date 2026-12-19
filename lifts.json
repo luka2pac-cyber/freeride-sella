@@ -11,14 +11,14 @@
   },
   {
    "name": "Seggiovia Gilberti",
-   "status": "open"
+   "status": "close"
   },
   {
    "name": "Tappeto Campo Scuola",
    "status": "open"
   }
  ],
- "alert": "Gli impianti di risalita e le piste da sci potranno essere chiusi, anche nel corso della giornata, a causa di condizioni metereologiche avverse.\n\nIl collegamento Ski Bus tra Piazzale Slovenia e la Telecabina del Canin è operativo tutti i weekend e tutti i giorni dal 24/12 al 06/01.",
+ "alert": "19-20.12 TELECABINA CANIN APERTA PER SOLI PEDONI.\nGli impianti di risalita e le piste da sci potranno essere chiusi, anche nel corso della giornata, a causa di condizioni metereologiche avverse.\n\nIl collegamento Ski Bus tra Piazzale Slovenia e la Telecabina del Canin è operativo tutti i weekend e tutti i giorni dal 24/12 al 06/01.",
  "css_modifiers": [
   "close",
   "open"
@@ -36,7 +36,7 @@
    },
    {
     "name": "Seggiovia Gilberti",
-    "status": "open"
+    "status": "close"
    },
    {
     "name": "Tappeto Campo Scuola",
@@ -44,7 +44,7 @@
    }
   ]
  },
- "updated": "2026-12-18T23:21+00:00",
- "checked": "2026-12-19T08:31+00:00",
+ "updated": "2026-12-19T14:36+00:00",
+ "checked": "2026-12-19T14:36+00:00",
  "via": "jina"
 }
