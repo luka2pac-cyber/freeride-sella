@@ -2137,8 +2137,8 @@ function renderBulletin(){
   if(!b){ // domani non ancora pubblicato: tendenza dal bollettino di oggi
     lights(0); $("semLvl").textContent=L2("Tendenza","Trend","Obeti");
     const t=(bT&&bT.tend||[])[0], tt=t&&BTEND[t.tendencyType];
-    const lv=bT&&bT.level, rel={steady:L2("Pericolo come oggi","Danger same as today","Nevarnost enaka kot danes"),increasing:L2("Pericolo in aumento rispetto a oggi","Danger rising from today","Nevarnost narašča glede na danes"),decreasing:L2("Pericolo in diminuzione rispetto a oggi","Danger falling from today","Nevarnost upada glede na danes")}[t&&t.tendencyType];
-    body=`<div class="btend big">${rel&&lv?`<b>${rel} · <i style="background:${DCOL[lv]};color:#000;border-radius:6px;padding:1px 8px;font-style:normal">${lv}</i> ${tr(DANGER[Object.keys(DANGER).find(k=>DANGER[k][0]===lv)][1]).replace(/^\d · /,"")}</b>`:tt?`<b>${tt[0]} ${L2(tt[1],tt[2],tt[3])}</b>`:""}${t&&t.highlights?`<p>${bTxt(t.highlights)}</p>`:""}`+
+    const lv=bT&&bT.level, rel={steady:"→",increasing:L2("Pericolo in aumento rispetto a oggi","Danger rising from today","Nevarnost narašča glede na danes"),decreasing:L2("Pericolo in diminuzione rispetto a oggi","Danger falling from today","Nevarnost upada glede na danes")}[t&&t.tendencyType];
+    body=`<div class="btend big">${rel&&lv?`<b>${rel} <i style="background:${DCOL[lv]};color:#000;border-radius:6px;padding:1px 8px;font-style:normal">${lv}</i> ${tr(DANGER[Object.keys(DANGER).find(k=>DANGER[k][0]===lv)][1]).replace(/^\d · /,"")}</b>`:tt?`<b>${tt[0]} ${L2(tt[1],tt[2],tt[3])}</b>`:""}${t&&t.highlights?`<p>${bTxt(t.highlights)}</p>`:""}`+
       `<small>${L2("Il bollettino di domani esce verso le 17:00.","Tomorrow's bulletin is published around 17:00.","Bilten za jutri izide okoli 17. ure.")}</small></div>`;
   } else {
     lights(b.level); $("semLvl").textContent=tr(b.txt);
