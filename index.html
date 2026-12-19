@@ -2105,7 +2105,7 @@ function parseBulletin(j,jt){
     date:new Date(start.getTime()+12*3600e3), day:new Date(start.getTime()+12*3600e3).toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long"})};
 }
 let BDAYS=[], BSEL=0;
-async function loadBulletin(){
+async function loadBulletin(keep){
   const AF="https://bollettini.aineva.it/albina_files/", bl=LANG==="it"?"it":"en";
   const iso=d=>d.toLocaleDateString("sv-SE",{timeZone:"Europe/Rome"});
   const today=iso(new Date()), tomorrow=iso(new Date(Date.now()+864e5));
@@ -2119,7 +2119,8 @@ async function loadBulletin(){
     const p=a&&parseBulletin(a,b);
     if(p&&!p.expired){ p.pdf=AF+`latest/IT-36_${bl}.pdf`; p.map=AF+"latest/fd_IT-36_map.jpg"; if(p.start>new Date()) bD=bD||p; else bT=p; }
   }
-  BDAYS=[bT,bD]; BSEL=0;
+  if(keep&&!bT&&!bD) return; // osvežitev v ozadju: ob napaki omrežja ne prepiši obstoječih podatkov
+  BDAYS=[bT,bD]; if(!keep) BSEL=0;
   BUL=(bT&&!bT.expired&&bT.level)?bT:{level:0}; renderCond();
   renderBulletin();
 }
@@ -2651,6 +2652,10 @@ setInterval(load,15*60e3);
 setInterval(()=>{ if(STV==="low") stSetAlt("low"); },15*60e3);
 setInterval(loadForecast,60*60e3);
 setInterval(loadPast,60*60e3);
+// bilten za jutri izide ~17:00 → osveži, dokler ga ni (in ob menjavi dneva), tudi ko se odpre odprta stran/app
+function bulStale(){ const t=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Rome"}); return !BDAYS[1]||!BDAYS[0]||BDAYS[0].iso!==t; }
+setInterval(()=>{ if(!document.hidden&&bulStale()) loadBulletin(true); },10*60e3);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&bulStale()) loadBulletin(true); });
 </script>
 <script>try{var _pv=new URLSearchParams(location.search).get("pv");if(_pv)document.documentElement.classList.add("pv-"+_pv)}catch(e){}</script>
 </body>
