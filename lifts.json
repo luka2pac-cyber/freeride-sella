@@ -24,7 +24,7 @@
   "open"
  ],
  "tomorrow": {
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "lifts": [
    {
     "name": "Telecabina Canin",
@@ -36,7 +36,7 @@
    },
    {
     "name": "Seggiovia Gilberti",
-    "status": "close"
+    "status": "open"
    },
    {
     "name": "Tappeto Campo Scuola",
@@ -44,8 +44,7 @@
    }
   ]
  },
- "updated": "2026-12-19T14:36+00:00",
- "checked": "2026-12-19T21:53+00:00",
- "via": "jina",
- "error": "fetch failed 2026-12-20T00:35+00:00: direct: <urlopen error timed out>; jina: HTTP Error 401: Unauthorized; jina: HTTP Error 401: Unauthorized; jina: HTTP Error 401: Unauthorized; allorigins: HTTP Error 502: Bad Gateway; allorigins: HTTP Error 408: Request Timeout; allorigins: HTTP Error 408: Request Timeout"
+ "updated": "2026-12-20T05:39+00:00",
+ "checked": "2026-12-20T05:39+00:00",
+ "via": "jina"
 }
