@@ -2139,7 +2139,7 @@ function renderBulletin(){
     const t=(bT&&bT.tend||[])[0], tt=t&&BTEND[t.tendencyType];
     const lv=bT&&bT.level, rel={steady:"→",increasing:L2("Pericolo in aumento rispetto a oggi","Danger rising from today","Nevarnost narašča glede na danes"),decreasing:L2("Pericolo in diminuzione rispetto a oggi","Danger falling from today","Nevarnost upada glede na danes")}[t&&t.tendencyType];
     body=`<div class="btend big">${rel&&lv?`<b>${rel} <i style="background:${DCOL[lv]};color:#000;border-radius:6px;padding:1px 8px;font-style:normal">${lv}</i> ${tr(DANGER[Object.keys(DANGER).find(k=>DANGER[k][0]===lv)][1]).replace(/^\d · /,"")}</b>`:tt?`<b>${tt[0]} ${L2(tt[1],tt[2],tt[3])}</b>`:""}${t&&t.highlights?`<p>${bTxt(t.highlights)}</p>`:""}`+
-      `<small>${L2("Il bollettino di domani esce verso le 17:00.","Tomorrow's bulletin is published around 17:00.","Bilten za jutri izide okoli 17. ure.")}</small></div>`;
+      `<small>${L2("L'anteprima per domani può essere già sul sito FVG ↗ (bollettino regolare verso le 17:00).","The preview for tomorrow may already be on the FVG site ↗ (regular bulletin around 17:00).","Predogled za jutri je morda že na strani FVG ↗ (redni bilten okoli 17. ure).")}</small></div>`;
   } else {
     lights(b.level); $("semLvl").textContent=tr(b.txt);
     const per={earlier:L2("mattino","morning","dopoldne"),later:L2("pomeriggio","afternoon","popoldne")};
