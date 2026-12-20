@@ -18,7 +18,7 @@
    "status": "open"
   }
  ],
- "alert": "19-20.12 TELECABINA CANIN APERTA PER SOLI PEDONI.\nGli impianti di risalita e le piste da sci potranno essere chiusi, anche nel corso della giornata, a causa di condizioni metereologiche avverse.\n\nIl collegamento Ski Bus tra Piazzale Slovenia e la Telecabina del Canin è operativo tutti i weekend e tutti i giorni dal 24/12 al 06/01.",
+ "alert": "Gli impianti di risalita e le piste da sci potranno essere chiusi, anche nel corso della giornata, a causa di condizioni metereologiche avverse.\n\nIl collegamento Ski Bus tra Piazzale Slovenia e la Telecabina del Canin è operativo tutti i weekend e tutti i giorni dal 24/12 al 06/01.",
  "css_modifiers": [
   "close",
   "open"
@@ -44,8 +44,7 @@
    }
   ]
  },
- "updated": "2026-12-20T05:39+00:00",
- "checked": "2026-12-20T05:39+00:00",
- "via": "jina",
- "error": "fetch failed 2026-12-20T11:14+00:00: direct: <urlopen error timed out>; jina: HTTP Error 401: Unauthorized; jina: HTTP Error 401: Unauthorized; jina: HTTP Error 401: Unauthorized; allorigins: HTTP Error 520: <none>; allorigins: HTTP Error 522: <none>; allorigins: HTTP Error 522: <none>"
+ "updated": "2026-12-20T16:13+00:00",
+ "checked": "2026-12-20T16:13+00:00",
+ "via": "jina"
 }
