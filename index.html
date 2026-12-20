@@ -235,6 +235,7 @@ html{overflow-x:clip}
 .bday button.on{background:rgba(120,200,255,.14);border-color:var(--ice);color:var(--ink)}
 .bday i{font-style:normal;color:#111;font-weight:800;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:.8rem}
 .bday i.nd{background:rgba(255,255,255,.15);color:var(--muted)}
+.bday i.est{width:auto;min-width:22px;padding:0 7px;border-radius:11px;border:1px dashed rgba(0,0,0,.65);opacity:.92}
 .bbody{text-align:left;max-width:620px;margin:0 auto;color:var(--ink)}
 .bbody p{margin:8px 0;font-size:.92rem;line-height:1.45;color:var(--muted)}.bbody p b{color:var(--ink)}
 .bbody .bhl{color:var(--ink);font-size:.95rem}
@@ -2131,7 +2132,7 @@ function renderBulletin(){
     $("semNote").innerHTML=`${L2("Nessun bollettino valido oggi (fuori stagione?).","No valid bulletin today (off season?).","Danes ni veljavnega biltena (izven sezone?).")} ${link()}`; return; }
   const dname=(b,i)=>{const d=b?b.date:new Date(Date.now()+i*864e5); return (i===0?L2("Oggi","Today","Danes"):L2("Domani","Tomorrow","Jutri"))+` · ${d.toLocaleDateString(LOC,{weekday:"short",day:"numeric"})}`;};
   const tabs=`<div class="bday" role="tablist">${[0,1].map(i=>{const b=BDAYS[i];
-    return `<button data-d="${i}" class="${i===BSEL?"on":""}">${dname(b,i)}${b&&b.level?`<i style="background:${DCOL[b.level]}">${b.level}</i>`:`<i class="nd">?</i>`}</button>`;}).join("")}</div>`;
+    return `<button data-d="${i}" class="${i===BSEL?"on":""}">${dname(b,i)}${b&&b.level?`<i style="background:${DCOL[b.level]}">${b.level}</i>`:(()=>{const t=i===1&&bT&&(bT.tend||[])[0],ar=t&&BTEND[t.tendencyType]&&BTEND[t.tendencyType][0];return ar&&bT.level?`<i class="est" style="background:${DCOL[bT.level]}" title="${L2("Stima dalla tendenza del bollettino di oggi","Estimate from today's bulletin trend","Ocena iz obetov današnjega biltena")}">${ar}${bT.level}</i>`:`<i class="nd">?</i>`;})()}</button>`;}).join("")}</div>`;
   const b=BDAYS[BSEL];
   let body="";
   if(!b){ // domani non ancora pubblicato: tendenza dal bollettino di oggi
