@@ -18,7 +18,7 @@
    "status": "open"
   }
  ],
- "alert": "Gli impianti di risalita e le piste da sci potranno essere chiusi, anche nel corso della giornata, a causa di condizioni metereologiche avverse.\n\nIl collegamento Ski Bus tra Piazzale Slovenia e la Telecabina del Canin è operativo tutti i weekend e tutti i giorni dal 24/12 al 06/01.",
+ "alert": "Il collegamento Ski Bus tra Piazzale Slovenia e la Telecabina del Canin è operativo tutti i weekend e tutti i giorni dal 24/12 al 06/01.",
  "css_modifiers": [
   "close",
   "open"
@@ -44,7 +44,7 @@
    }
   ]
  },
- "updated": "2026-12-22T01:54+00:00",
- "checked": "2026-12-22T01:54+00:00",
+ "updated": "2026-12-22T08:39+00:00",
+ "checked": "2026-12-22T08:39+00:00",
  "via": "jina"
 }
