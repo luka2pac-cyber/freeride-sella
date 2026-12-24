@@ -7,7 +7,7 @@
   },
   {
    "name": "Funifor Prevala",
-   "status": "close"
+   "status": "open"
   },
   {
    "name": "Seggiovia Gilberti",
@@ -24,7 +24,7 @@
   "open"
  ],
  "tomorrow": {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "lifts": [
    {
     "name": "Telecabina Canin",
@@ -44,7 +44,7 @@
    }
   ]
  },
- "updated": "2026-12-23T15:41+00:00",
- "checked": "2026-12-23T20:55+00:00",
+ "updated": "2026-12-24T01:18+00:00",
+ "checked": "2026-12-24T01:18+00:00",
  "via": "jina"
 }
