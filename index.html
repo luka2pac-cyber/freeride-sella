@@ -2433,6 +2433,7 @@ function renderCond(){
   else { col="#7ee081"; head=powder?L2("Powder day!","Powder day!"):L2("Buone condizioni","Good conditions","Dobre razmere"); }
   el.style.setProperty("--c",col);
   const lvl=BUL&&BUL.level?BUL.level:0, nos=base!=null&&base<COND.minBase;
+  if(lvl) col=DCOL[lvl]; // stessi colori della sezione valanghe (scala EAWS)
   const badge=lvl?String(lvl):nos?"⛔":mx>=2?"⚠":"✓";
   const sub=lvl?L2(`Pericolo valanghe ${lvl} · ${BUL.txt.split(" · ")[1]}`,`Avalanche danger ${lvl} · ${tr(BUL.txt).split(" · ")[1]}`,`Nevarnost plazov ${lvl} · ${tr(BUL.txt).split(" · ")[1]}`):L2("Bollettino valanghe n.d.","Avalanche bulletin n/a","Plazovni bilten n. p.");
   const EC=["#ccff66","#ffff00","#ff9900","#ff0000","#ff0000"];
