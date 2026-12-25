@@ -45,7 +45,6 @@
   ]
  },
  "updated": "2026-12-25T00:53+00:00",
- "checked": "2026-12-25T00:53+00:00",
- "via": "jina",
- "error": "fetch failed 2026-12-25T07:28+00:00: direct: <urlopen error timed out>; jina: HTTP Error 401: Unauthorized; jina: HTTP Error 401: Unauthorized; jina: HTTP Error 401: Unauthorized; allorigins: HTTP Error 500: Internal Server Error; allorigins: HTTP Error 522: <none>; allorigins: HTTP Error 522: <none>"
+ "checked": "2026-12-25T15:10+00:00",
+ "via": "jina"
 }
